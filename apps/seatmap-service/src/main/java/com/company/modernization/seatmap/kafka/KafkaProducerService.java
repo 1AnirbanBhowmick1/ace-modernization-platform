@@ -1,21 +1,26 @@
 package com.company.modernization.seatmap.kafka;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
 public class KafkaProducerService {
 
-    private static final Logger log =
-            LoggerFactory.getLogger(KafkaProducerService.class);
+    private static final String TOPIC = "seatmap.requested";
+
+    private final KafkaTemplate<String, SeatMapEvent> kafkaTemplate;
+
+    public KafkaProducerService(KafkaTemplate<String, SeatMapEvent> kafkaTemplate) {
+        this.kafkaTemplate = kafkaTemplate;
+    }
 
     public void publish(SeatMapEvent event) {
 
-        log.info("Publishing event to Kafka: {}", event);
-
-        // Actual KafkaTemplate implementation
-        // will be added later.
+        kafkaTemplate.send(
+                TOPIC,
+                event.correlationId(),
+                event
+        );
 
     }
 

@@ -5,6 +5,9 @@ import com.company.modernization.seatmap.dto.SeatMapResponse;
 
 public interface UnitedSeatPlatformClient {
 
-    SeatMapResponse getSeatMap(SeatMapRequest request);
+    SeatMapResponse getSeatMap(
+            SeatMapRequest request,
+            String correlationId
+    );
 
 }

@@ -2,9 +2,9 @@ package com.company.modernization.seatmap.kafka;
 
 public record SeatMapEvent(
 
-        String eventType,
+        String correlationId,
         String flightNumber,
-        String correlationId
+        String departureDate
 
 ) {
 }
