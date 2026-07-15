@@ -1,0 +1,17 @@
+.git
+.gitignore
+
+target
+**/target
+
+.idea
+.vscode
+
+.DS_Store
+
+.env
+*.log
+
+docs
+
+docker-compose.phase*.yml
