@@ -89,6 +89,31 @@ services:
       kafka:
         condition: service_started
 
+  seatmap-consumer:
+    build:
+      context: ./apps/seatmap-consumer
+      dockerfile: Dockerfile.dev
+
+    working_dir: /workspace
+
+    volumes:
+      - ./apps/seatmap-consumer:/workspace
+      - maven-cache:/root/.m2
+
+    ports:
+      - "8082:8082"
+
+    command: mvn spring-boot:run
+
+    restart: unless-stopped
+
+    stdin_open: true
+    tty: true
+
+    depends_on:
+      kafka:
+        condition: service_started
+
   kong:
     image: kong:3.8
 
