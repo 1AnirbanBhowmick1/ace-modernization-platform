@@ -1,0 +1,27 @@
+{
+  "ClusterName": "seatmap-msk",
+
+  "Serverless": {
+
+    "VpcConfigs": [
+      {
+        "SubnetIds": [
+          "subnet-031887ca0853c23aa",
+          "subnet-0da60bdcc0725b3e4"
+        ],
+
+        "SecurityGroupIds": [
+          "sg-0b42bd6cfe2b0e69f"
+        ]
+      }
+    ],
+
+    "ClientAuthentication": {
+      "Sasl": {
+        "Iam": {
+          "Enabled": true
+        }
+      }
+    }
+  }
+}

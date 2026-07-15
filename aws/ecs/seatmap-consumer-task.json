@@ -1,0 +1,43 @@
+{
+  "family": "seatmap-consumer",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::562931631287:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "seatmap-consumer",
+      "image": "562931631287.dkr.ecr.ap-south-1.amazonaws.com/seatmap-consumer:1.0.0",
+      "essential": true,
+      "environment": [
+        {
+          "name": "SPRING_DATASOURCE_URL",
+          "value": "jdbc:postgresql://seatmap-postgres.c9mqgqyeucfd.ap-south-1.rds.amazonaws.com:5432/modernization"
+        },
+        {
+          "name": "SPRING_DATASOURCE_USERNAME",
+          "value": "postgres"
+        },
+        {
+          "name": "SPRING_DATASOURCE_PASSWORD",
+          "value": "ChangeThisPassword123!"
+        },
+        {
+          "name": "KAFKA_BOOTSTRAP_SERVERS",
+          "value": "host.docker.internal:9092"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/seatmap-consumer",
+          "awslogs-region": "ap-south-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
