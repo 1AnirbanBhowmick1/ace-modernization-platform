@@ -1,0 +1,11 @@
+_format_version: "3.0"
+
+services:
+  - name: seatmap-service
+    url: http://seatmap-service:8080
+
+    routes:
+      - name: seatmap-route
+        paths:
+          - /api
+        strip_path: false
