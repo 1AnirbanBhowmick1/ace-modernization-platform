@@ -1,7 +1,7 @@
 spring:
 
   application:
-    name: seatmap-consumer
+    name: seatmap-service
 
   autoconfigure:
     exclude:
@@ -9,24 +9,20 @@ spring:
       - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
 
   kafka:
+
     bootstrap-servers: kafka:9092
 
-    consumer:
-      group-id: seatmap-service
-      auto-offset-reset: earliest
+    producer:
 
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
 
-      properties:
-        spring.json.trusted.packages: "com.company.modernization.seatmap.kafka"
-        spring.json.value.default.type: com.company.modernization.seatmap.kafka.SeatMapEvent
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 
 server:
-  port: 8082
+  port: 8080
 
 management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,info
