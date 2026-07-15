@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/
+
+# Java
+target/
+*.class
+*.log
+
+# Maven Wrapper
+.mvn/wrapper/maven-wrapper.jar
+
+# Environment
+.env
+
+# IntelliJ
+.idea/
+.vscode/
+
+# Docker
+*.pid
+
+# Mac
+.DS_Store

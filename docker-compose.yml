@@ -1,0 +1,24 @@
+services:
+  seatmap-service:
+    build:
+      context: ./apps/seatmap-service
+      dockerfile: Dockerfile.dev
+
+    container_name: seatmap-service
+
+    working_dir: /workspace
+
+    volumes:
+      - ./apps/seatmap-service:/workspace
+      - maven-cache:/root/.m2
+
+    ports:
+      - "8080:8080"
+
+    command: mvn spring-boot:run
+
+    stdin_open: true
+    tty: true
+
+volumes:
+  maven-cache:
