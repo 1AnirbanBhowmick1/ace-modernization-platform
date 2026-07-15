@@ -1,0 +1,32 @@
+{
+  "family": "seatmap-service",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::562931631287:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "seatmap-service",
+      "image": "562931631287.dkr.ecr.ap-south-1.amazonaws.com/seatmap-service:1.0.0",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/seatmap-service",
+          "awslogs-region": "ap-south-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
