@@ -1,0 +1,51 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+
+jobs:
+  build:
+    name: Build Java Applications
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build Seatmap Service
+        working-directory: apps/seatmap-service
+        run: mvn -B clean package -DskipTests
+
+      - name: Build Seatmap Consumer
+        working-directory: apps/seatmap-consumer
+        run: mvn -B clean package -DskipTests
+
+      - name: Build Seatmap Service Docker Image
+        run: |
+          docker build \
+            -t seatmap-service:ci \
+            -f apps/seatmap-service/Dockerfile \
+            apps/seatmap-service
+
+      - name: Build Seatmap Consumer Docker Image
+        run: |
+          docker build \
+            -t seatmap-consumer:ci \
+            -f apps/seatmap-consumer/Dockerfile \
+            apps/seatmap-consumer
+
+      - name: Build Completed
+        run: echo "✅ Java applications and Docker images built successfully."
