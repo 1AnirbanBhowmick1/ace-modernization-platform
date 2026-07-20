@@ -1,0 +1,20 @@
+{
+  "VpcConfigs": [
+    {
+      "SubnetIds": [
+        "subnet-0160ea74216847693",
+        "subnet-06435a217cbf1a923"
+      ],
+      "SecurityGroupIds": [
+        "sg-0bc12a34ad1841858"
+      ]
+    }
+  ],
+  "ClientAuthentication": {
+    "Sasl": {
+      "Iam": {
+        "Enabled": true
+      }
+    }
+  }
+}

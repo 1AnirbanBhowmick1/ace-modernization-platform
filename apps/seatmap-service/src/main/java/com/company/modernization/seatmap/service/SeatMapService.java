@@ -27,6 +27,14 @@ public class SeatMapService {
 
         String correlationId = UUID.randomUUID().toString();
 
+        // Convert Edifact to jSON
+
+        // Send the Json to Third-party
+
+        // Convert the third-part response back to Edifact
+
+        // Returning the response to the client
+
         kafkaProducerService.publish(
                 new SeatMapEvent(
                         correlationId,

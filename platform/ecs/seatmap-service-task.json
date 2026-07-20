@@ -1,0 +1,37 @@
+{
+  "family": "seatmap-service",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::837882215803:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::837882215803:role/anirban-msk-poc-ecs-task-role",
+  "containerDefinitions": [
+    {
+      "name": "seatmap-service",
+      "image": "837882215803.dkr.ecr.ap-south-1.amazonaws.com/seatmap-service:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "hostPort": 8080,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "KAFKA_BOOTSTRAP_SERVERS",
+          "value": "boot-3fxef3eq.c1.kafka-serverless.ap-south-1.amazonaws.com:9098"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/seatmap-service",
+          "awslogs-region": "ap-south-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

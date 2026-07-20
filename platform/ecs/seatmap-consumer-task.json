@@ -1,0 +1,49 @@
+{
+  "family": "seatmap-consumer",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::837882215803:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::837882215803:role/anirban-msk-poc-ecs-task-role",
+  "containerDefinitions": [
+    {
+      "name": "seatmap-consumer",
+      "image": "837882215803.dkr.ecr.ap-south-1.amazonaws.com/seatmap-consumer:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8082,
+          "hostPort": 8082,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "KAFKA_BOOTSTRAP_SERVERS",
+          "value": "boot-3fxef3eq.c1.kafka-serverless.ap-south-1.amazonaws.com:9098"
+        },
+        {
+          "name": "SPRING_DATASOURCE_URL",
+          "value": "jdbc:postgresql://seatmap-postgres.cs1bgrxrmcbq.ap-south-1.rds.amazonaws.com:5432/modernization"
+        },
+        {
+          "name": "SPRING_DATASOURCE_USERNAME",
+          "value": "postgres"
+        },
+        {
+          "name": "SPRING_DATASOURCE_PASSWORD",
+          "value": "Awsrdsisthebest#1"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/seatmap-consumer",
+          "awslogs-region": "ap-south-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
