@@ -21,7 +21,7 @@ target/
 # Enterprise / supplied test artifacts
 seatmap-response-output.json
 src/main/resources/mock/Respone_seatmapresponse_3.txt
-src/main/resources/mock/seatmap-response.json
+# src/main/resources/mock/seatmap-response.json
 
 # Supplied EDIFACT / enterprise binary artifacts
 src/main/resources/mock/*.bin
