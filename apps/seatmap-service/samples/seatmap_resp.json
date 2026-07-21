@@ -1,0 +1,1 @@
+{"status":"SUCCESS","message":"Mock seat map response","RecordLocator":"ABC123","FlightSegments":[{"FlightNumber":"UA100","Origin":"ORD","Destination":"DEN","Cabin":"Y","Seats":[{"SeatNumber":"12A","Availability":"AVAILABLE","Price":0},{"SeatNumber":"12B","Availability":"AVAILABLE","Price":0}]}]}

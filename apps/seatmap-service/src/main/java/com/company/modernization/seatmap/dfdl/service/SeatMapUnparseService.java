@@ -1,0 +1,54 @@
+package com.company.modernization.seatmap.dfdl.service;
+
+import com.company.modernization.seatmap.dfdl.exception.DfdlUnparseException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.io.IOException;
+
+/**
+ * Orchestrates seat-map response JSON -> SMPRES XML -> binary unparse.
+ */
+@Service
+public class SeatMapUnparseService {
+
+    private static final Logger log = LoggerFactory.getLogger(SeatMapUnparseService.class);
+
+    private final SeatMapResponseNormalizer responseNormalizer;
+    private final SeatMapResponseMapper responseMapper;
+    private final DaffodilUnparserService unparserService;
+    private final ObjectMapper objectMapper;
+
+    public SeatMapUnparseService(
+            SeatMapResponseNormalizer responseNormalizer,
+            SeatMapResponseMapper responseMapper,
+            DaffodilUnparserService unparserService,
+            ObjectMapper objectMapper) {
+        this.responseNormalizer = responseNormalizer;
+        this.responseMapper = responseMapper;
+        this.unparserService = unparserService;
+        this.objectMapper = objectMapper;
+    }
+
+    public byte[] unparseSeatMapResponse(JsonNode seatMapResponse) {
+        log.info("Request processing: seat-map response -> SMPRES binary");
+        JsonNode normalized = responseNormalizer.normalize(seatMapResponse);
+        String xml = responseMapper.toSmpreXml(normalized);
+        return unparserService.unparseXml(xml);
+    }
+
+    public byte[] unparseSeatMapResponseJson(String jsonBody) {
+        if (jsonBody == null || jsonBody.isBlank()) {
+            throw new IllegalArgumentException("JSON body is empty");
+        }
+        try {
+            JsonNode node = objectMapper.readTree(jsonBody);
+            return unparseSeatMapResponse(node);
+        } catch (IOException ex) {
+            throw new DfdlUnparseException("Invalid seat-map response JSON: " + ex.getMessage(), ex);
+        }
+    }
+}

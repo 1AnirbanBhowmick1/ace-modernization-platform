@@ -16,18 +16,12 @@ public class KafkaProducerService {
 
     public void publish(SeatMapEvent event) {
 
-    System.out.println("Publishing event to Kafka...");
+        kafkaTemplate.send(
+                TOPIC,
+                event.correlationId(),
+                event
+        );
 
-    kafkaTemplate.send(TOPIC, event.correlationId(), event)
-            .whenComplete((result, ex) -> {
-                if (ex != null) {
-                    ex.printStackTrace();
-                } else {
-                    System.out.println("Kafka publish successful");
-                }
-            });
-
-        System.out.println("Kafka send invoked");
     }
 
 }
