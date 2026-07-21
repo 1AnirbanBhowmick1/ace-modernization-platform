@@ -2,12 +2,14 @@ package com.company.modernization.seatmap.config;
 
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.NewTopic;
+import org.apache.kafka.common.errors.TopicExistsException;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.core.KafkaAdmin;
 
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 
 @Configuration
 public class KafkaAdminConfig {
@@ -21,21 +23,31 @@ public class KafkaAdminConfig {
     public CommandLineRunner verifyKafka(AdminClient adminClient) {
         return args -> {
 
-            System.out.println("========== CONNECTING TO MSK ==========");
+            System.out.println("========== CONNECTING TO KAFKA ==========");
 
-            System.out.println("Topics:");
+            System.out.println("Existing topics:");
 
             adminClient.listTopics().names().get()
                     .forEach(System.out::println);
 
-            System.out.println("Creating topic...");
+            try {
+                adminClient.createTopics(
+                        List.of(new NewTopic("seatmap.requested", 1, (short) 1))
+                ).all().get();
 
-            adminClient.createTopics(
-                    List.of(new NewTopic("seatmap.requested", 1, (short) 1))
-            ).all().get();
+                System.out.println("Topic created successfully.");
 
-            System.out.println("Topic created.");
+            } catch (ExecutionException ex) {
 
+                if (ex.getCause() instanceof TopicExistsException) {
+                    System.out.println("Topic already exists.");
+                } else {
+                    throw ex;
+                }
+            }
+
+            System.out.println("Kafka verification completed.");
         };
     }
 }
+ 

@@ -14,14 +14,20 @@ spring:
       - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
 
   kafka:
-
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
 
     producer:
-
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+      properties:
+        max.block.ms: 5000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
+
+    # Local Docker Kafka is PLAINTEXT. Activate profile "msk" for AWS MSK IAM.
+    properties:
+      security.protocol: ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
 
 server:
   port: 8080
@@ -44,7 +50,7 @@ daffodil:
   default-class-of-service: ${DAFFODIL_CLASS_OF_SERVICE:Y}
   default-pricing: ${DAFFODIL_PRICING:true}
   # "mock" loads samples/Respone_seatmapresponse_3.txt for local/docker demos.
-  # Set to a real URL (e.g. http://host.docker.internal:9000/api/seatmap) for external API.
+  # In compose use SEATMAP_API_URL=http://seat-platform-service:8080/api/seatmap
   seat-map-api-url: ${SEATMAP_API_URL:mock}
 
 logging:
