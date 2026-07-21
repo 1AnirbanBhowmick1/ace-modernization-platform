@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
 
   seatmap-service:
@@ -14,7 +12,18 @@ services:
       - maven-cache:/root/.m2
 
     ports:
-      - "8080:8080"
+      - "7000:8080"
+
+    environment:
+      DAFFODIL_SCHEMA: /workspace/schemas/CYO_SMPREQ.xsd
+      DAFFODIL_RESPONSE_SCHEMA: /workspace/schemas/CYO_SMPRES.xsd
+      DAFFODIL_SAMPLES_DIR: /workspace/samples
+      # SEATMAP_API_URL: mock
+      SEATMAP_API_URL: http://seat-platform-service:8080/api/seatmap
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
 
     command: mvn spring-boot:run
 
@@ -23,47 +32,13 @@ services:
     stdin_open: true
     tty: true
 
-    environment:
-      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-
     depends_on:
       postgres:
         condition: service_healthy
       kafka:
         condition: service_started
-
-  seatmap-consumer:
-    build:
-      context: ./apps/seatmap-consumer
-      dockerfile: Dockerfile.dev
-
-    working_dir: /workspace
-
-    volumes:
-      - ./apps/seatmap-consumer:/workspace
-      - maven-cache:/root/.m2
-
-    ports:
-      - "8082:8082"
-
-    command: mvn spring-boot:run
-
-    restart: unless-stopped
-
-    stdin_open: true
-    tty: true
-
-    environment:
-      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/modernization
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
-
-    depends_on:
-      postgres:
+      seat-platform-service:
         condition: service_healthy
-      kafka:
-        condition: service_started
 
   postgres:
     image: postgres:17-alpine
@@ -83,7 +58,7 @@ services:
       - ./platform/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
 
     healthcheck:
-      test: ["CMD-SHELL","pg_isready -U postgres -d modernization"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d modernization"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -107,6 +82,7 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
 
     volumes:
       - kafka-data:/var/lib/kafka/data
@@ -122,6 +98,37 @@ services:
     environment:
       KAFKA_CLUSTERS_0_NAME: modernization
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+
+    depends_on:
+      kafka:
+        condition: service_started
+
+  seatmap-consumer:
+    build:
+      context: ./apps/seatmap-consumer
+      dockerfile: Dockerfile.dev
+
+    environment:
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+
+    working_dir: /workspace
+
+    volumes:
+      - ./apps/seatmap-consumer:/workspace
+      - maven-cache:/root/.m2
+
+    ports:
+      - "8082:8082"
+
+    command: mvn spring-boot:run
+
+    restart: unless-stopped
+
+    stdin_open: true
+    tty: true
 
     depends_on:
       kafka:
@@ -151,6 +158,23 @@ services:
     depends_on:
       seatmap-service:
         condition: service_started
+
+  seat-platform-service:
+    build:
+      context: ./apps/seatmap-third-party
+      dockerfile: Dockerfile
+    container_name: seat-platform-third-party-service
+    ports:
+      - "9001:8080"
+    environment:
+      SERVER_PORT: "8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
 
 volumes:
   postgres-data:
