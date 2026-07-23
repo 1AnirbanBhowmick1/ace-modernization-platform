@@ -5,6 +5,7 @@ import com.company.modernization.seatmap.dfdl.dto.ParseResponse;
 import com.company.modernization.seatmap.dfdl.dto.SeatMapRequest;
 import com.company.modernization.seatmap.dfdl.exception.DfdlParseException;
 import com.company.modernization.seatmap.dfdl.exception.DfdlSchemaException;
+import com.company.modernization.seatmap.dfdl.util.EdifactCodec;
 import com.company.modernization.seatmap.dfdl.util.XmlJsonConverter;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -148,13 +149,25 @@ public class DaffodilParserService {
         log.info("Parsing started ({} bytes)", binaryData.length);
         long start = System.nanoTime();
         try {
+            // Convert binary to edifact string
+            String edifact = EdifactCodec.toEdifact(binaryData);
+
+            // Parse binary to xml
             String xml = parseToXml(dataProcessor, binaryData);
+
+            // Convert xml to json
             JsonNode infoset = xmlJsonConverter.xmlToJson(xml);
+
+            // Map json to Java object
             SeatMapRequest seatMapRequest = seatMapRequestMapper.map(infoset);
+
+            // Convert Java object to json
             JsonNode mappedJson = objectMapper.valueToTree(seatMapRequest);
+
+            // Return parsed response
             long elapsedMs = (System.nanoTime() - start) / 1_000_000L;
             log.info("Parsing finished successfully in {} ms", elapsedMs);
-            return ParseResponse.ok(xml, mappedJson, infoset);
+            return ParseResponse.ok(edifact, xml, mappedJson, infoset);
         } catch (DfdlParseException ex) {
             long elapsedMs = (System.nanoTime() - start) / 1_000_000L;
             log.warn("Parsing failed after {} ms: {}", elapsedMs, ex.getMessage());

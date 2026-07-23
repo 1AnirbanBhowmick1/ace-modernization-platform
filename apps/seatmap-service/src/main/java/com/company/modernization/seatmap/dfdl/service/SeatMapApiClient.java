@@ -61,6 +61,7 @@ public class SeatMapApiClient {
         log.info("Calling seat-map API POST {}", seatMapApiUrl);
         long start = System.nanoTime();
         try {
+            // Platform Sync API Call via rest client
             JsonNode response = restClient.post()
                     .uri(seatMapApiUrl)
                     .contentType(MediaType.APPLICATION_JSON)

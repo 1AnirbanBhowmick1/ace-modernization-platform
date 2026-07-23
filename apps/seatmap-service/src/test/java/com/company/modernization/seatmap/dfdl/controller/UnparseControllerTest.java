@@ -2,6 +2,7 @@ package com.company.modernization.seatmap.dfdl.controller;
 
 import com.company.modernization.seatmap.dfdl.exception.DfdlExceptionHandler;
 import com.company.modernization.seatmap.dfdl.service.SeatMapUnparseService;
+import com.company.modernization.seatmap.dfdl.util.EdifactCodec;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = UnparseController.class)
@@ -28,8 +29,9 @@ class UnparseControllerTest {
     private SeatMapUnparseService seatMapUnparseService;
 
     @Test
-    void unparse_returnsBinaryAttachment() throws Exception {
-        byte[] binary = new byte[] {0x01, 0x02, 0x03};
+    void unparse_returnsEdifactJson() throws Exception {
+        String edifact = "UNB+IATB:1+SENDER+RECEIVER+260722:1200+1'";
+        byte[] binary = EdifactCodec.toBinary(edifact);
         when(seatMapUnparseService.unparseSeatMapResponse(any(JsonNode.class))).thenReturn(binary);
 
         String body = """
@@ -40,8 +42,10 @@ class UnparseControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Content-Disposition", "attachment; filename=\"SMPRES.bin\""))
-                .andExpect(header().string("X-DFDL-Binary-Encoding", "IBM037"))
-                .andExpect(header().string("X-DFDL-Binary-Encoding-Name", "EBCDIC"));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.edifact").value(edifact))
+                .andExpect(jsonPath("$.binaryEncoding").value("IBM037"))
+                .andExpect(jsonPath("$.binaryEncodingName").value("EBCDIC"))
+                .andExpect(jsonPath("$.binaryBase64").exists());
     }
 }

@@ -12,16 +12,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import com.company.modernization.seatmap.kafka.KafkaProducerService;
-// import com.company.modernization.seatmap.kafka.SeatMapEvent;
-// import com.company.modernization.seatmap.dto.SeatMapResponse;
-
 
 import java.io.IOException;
-import java.util.UUID;
 
 /**
- * Orchestrated API: SMPREQ {@code .bin} â†’ parse â†’ external seat-map â†’ unparse â†’ SMPRES {@code .bin}.
+ * Orchestrated API: SMPREQ {@code .bin} → parse → external seat-map → unparse → SMPRES {@code .bin}.
  */
 @RestController
 @RequestMapping("/api/v1/dfdl")
@@ -39,9 +34,9 @@ public class ProcessController {
      * Full pipeline from uploaded request binary.
      *
      * <ol>
-     *   <li>Parse SMPREQ {@code .bin} â†’ seat-map request JSON</li>
-     *   <li>POST that JSON to configured seat-map API (default {@code http://localhost:9000/api/seatmap})</li>
-     *   <li>Unparse seat-map response JSON â†’ SMPRES {@code .bin}</li>
+     *   <li>Parse SMPREQ {@code .bin} → seat-map request JSON</li>
+     *   <li>POST that JSON to configured seat-map API</li>
+     *   <li>Unparse seat-map response JSON → SMPRES {@code .bin}</li>
      * </ol>
      */
     @PostMapping(
@@ -55,20 +50,7 @@ public class ProcessController {
             throw new IllegalArgumentException("Invalid binary: uploaded file is empty");
         }
         byte[] binary = pipelineService.process(file.getBytes());
-
-        String correlationId = UUID.randomUUID().toString();
-
-        kafkaProducerService.publish(
-                new SeatMapEvent(
-                        correlationId,
-                        'HJDGYS',
-                        '2026-08-08'
-                )
-        );
-
         return binaryResponse(binary);
-
-
     }
 
     /**

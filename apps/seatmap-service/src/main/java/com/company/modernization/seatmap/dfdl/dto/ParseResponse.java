@@ -7,6 +7,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 public class ParseResponse {
 
     private boolean success;
+    /**
+     * Decoded SMPREQ EDIFACT text (IBM037 → Unicode) for viewing/checking.
+     */
+    private String edifact;
     private String xml;
     /**
      * Mapped downstream seat-map request JSON (Request_seatmaprequest_2.txt shape).
@@ -21,17 +25,22 @@ public class ParseResponse {
     public ParseResponse() {
     }
 
-    public static ParseResponse ok(String xml, JsonNode mappedJson, JsonNode infoset) {
+    public static ParseResponse ok(String edifact, String xml, JsonNode mappedJson, JsonNode infoset) {
         ParseResponse response = new ParseResponse();
         response.success = true;
+        response.edifact = edifact;
         response.xml = xml;
         response.json = mappedJson;
         response.infoset = infoset;
         return response;
     }
 
+    public static ParseResponse ok(String xml, JsonNode mappedJson, JsonNode infoset) {
+        return ok(null, xml, mappedJson, infoset);
+    }
+
     public static ParseResponse ok(String xml, JsonNode json) {
-        return ok(xml, json, null);
+        return ok(null, xml, json, null);
     }
 
     public static ParseResponse failure(String error) {
@@ -47,6 +56,14 @@ public class ParseResponse {
 
     public void setSuccess(boolean success) {
         this.success = success;
+    }
+
+    public String getEdifact() {
+        return edifact;
+    }
+
+    public void setEdifact(String edifact) {
+        this.edifact = edifact;
     }
 
     public String getXml() {

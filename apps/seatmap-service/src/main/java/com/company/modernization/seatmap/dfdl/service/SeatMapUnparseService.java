@@ -35,8 +35,14 @@ public class SeatMapUnparseService {
 
     public byte[] unparseSeatMapResponse(JsonNode seatMapResponse) {
         log.info("Request processing: seat-map response -> SMPRES binary");
+
+        // Normalize response json
         JsonNode normalized = responseNormalizer.normalize(seatMapResponse);
+
+        // Convert normalized json to xml
         String xml = responseMapper.toSmpreXml(normalized);
+        
+        // Convert xml to binary
         return unparserService.unparseXml(xml);
     }
 

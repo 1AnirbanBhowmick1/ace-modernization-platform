@@ -74,7 +74,7 @@ class ParserControllerTest {
         ObjectNode json = new ObjectMapper().createObjectNode();
         json.put("ChannelId", "4101");
         json.put("ChannelName", "1A");
-        ParseResponse response = ParseResponse.ok("<SMPREQ/>", json);
+        ParseResponse response = ParseResponse.ok("UNB+IATB:1'", "<SMPREQ/>", json, null);
 
         when(parserService.parse(any(byte[].class))).thenReturn(response);
 
@@ -87,6 +87,7 @@ class ParserControllerTest {
         mockMvc.perform(multipart("/api/v1/dfdl/parse").file(file))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.edifact").value("UNB+IATB:1'"))
                 .andExpect(jsonPath("$.xml").exists())
                 .andExpect(jsonPath("$.json.ChannelId").value("4101"));
     }

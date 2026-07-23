@@ -42,20 +42,24 @@ public class SeatMapPipelineService {
     public byte[] process(byte[] requestBinary) {
         log.info("Pipeline started: parse -> kafka -> seatmap -> unparse ({} bytes)", requestBinary.length);
 
-        ParseResponse parsed = parserService.parse(requestBinary); // TODOS 
+        // Daffodil DFDL Parse request edifact to Java object
+        ParseResponse parsed = parserService.parse(requestBinary);
         if (!parsed.isSuccess() || parsed.getJson() == null) {
             throw new DfdlParseException(
                     parsed.getError() != null ? parsed.getError() : "Parse produced no seat-map request JSON");
         }
 
+        // parsed.getJson() is the Java object that represents the EDIFACT message.
         JsonNode seatMapRequest = parsed.getJson();
         publishKafkaEvent(seatMapRequest);
         log.info("Pipeline step 1/3: parse OK - calling seat-map API with request JSON");
 
-        JsonNode seatMapResponse = seatMapApiClient.callSeatMap(seatMapRequest); // TODOS
+        // Platform Sync API Call via rest client
+        JsonNode seatMapResponse = seatMapApiClient.callSeatMap(seatMapRequest);
         log.info("Pipeline step 2/3: seat-map API OK - unparsing response JSON to binary");
 
-        byte[] responseBinary = unparseService.unparseSeatMapResponse(seatMapResponse); // TODOS
+        // Daffodil DFDL Unparse response Java object to SMPRES binary
+        byte[] responseBinary = unparseService.unparseSeatMapResponse(seatMapResponse);
         log.info("Pipeline step 3/3: unparse OK - returning {} bytes", responseBinary.length);
         return responseBinary;
     }
